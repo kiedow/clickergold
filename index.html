@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gołda Clicker</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; user-select:none; }
+
+  body {
+    font-family: 'Georgia', 'Segoe UI', serif;
+    min-height:100vh;
+    display:flex; flex-direction:column; align-items:center;
+    justify-content:center; padding:20px; overflow:hidden;
+    background:
+      radial-gradient(circle at 50% 20%, #4a3708 0%, #2b1f04 45%, #120d02 100%);
+    color:#ffe9a8;
+  }
+
+  /* Золотая рамка вокруг всего */
+  .frame {
+    position:relative;
+    padding:30px 40px;
+    border-radius:24px;
+    background: linear-gradient(145deg, #3a2b08, #1e1602);
+    border:2px solid transparent;
+    background-clip: padding-box;
+    box-shadow:
+      0 0 0 2px #b8860b,
+      0 0 40px #ffd70033,
+      inset 0 1px 0 #ffd70055;
+  }
+  .frame::before {
+    content:'';
+    position:absolute; inset:-2px;
+    border-radius:26px;
+    background: linear-gradient(135deg,#ffe680,#b8860b,#fff3b0,#8a6508,#ffd700);
+    z-index:-1;
+    filter: blur(1px);
+  }
+
+  h1 {
+    font-size:2.1rem;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    background: linear-gradient(180deg,#fff6c0,#ffd700 40%,#b8860b 70%,#ffe680);
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+    text-shadow:0 2px 6px #00000088;
+    margin-bottom:12px;
+    text-align:center;
+  }
+
+  #counter {
+    font-size:2.3rem; font-weight:bold;
+    text-align:center;
+    margin-bottom:22px;
+    background: linear-gradient(180deg,#fffbe0,#ffd700 50%,#c9971a);
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+    filter: drop-shadow(0 0 10px #ffd70066);
+  }
+
+  #clickArea {
+    position:relative;
+    width:280px; height:280px;
+    border-radius:50%;
+    cursor:pointer;
+    transition:transform .08s;
+    overflow:hidden;
+    background:
+      radial-gradient(circle at 35% 30%, #fff3b0 0%, #ffd700 30%, #b8860b 70%, #6b4e05 100%);
+    border:6px solid #b8860b;
+    box-shadow:
+      0 0 0 2px #ffe680,
+      0 0 35px #ffd70088,
+      0 10px 25px #00000099,
+      inset 0 0 25px #00000066;
+    margin:0 auto;
+  }
+  #clickArea::after {
+    content:'';
+    position:absolute; inset:0;
+    border-radius:50%;
+    background: linear-gradient(120deg, transparent 40%, #ffffff55 50%, transparent 60%);
+    pointer-events:none;
+    mix-blend-mode:screen;
+  }
+  #clickArea:active { transform:scale(.94); }
+  #clickArea img {
+    width:100%; height:100%;
+    object-fit:cover;
+    pointer-events:none;
+    border-radius:50%;
+  }
+
+  .pop {
+    position:absolute; font-weight:bold;
+    font-size:1.5rem;
+    color:#fff6c0;
+    pointer-events:none;
+    animation:rise .8s ease-out forwards;
+    text-shadow:0 0 8px #000, 0 0 12px #ffd700;
+    font-family:'Georgia', serif;
+  }
+  @keyframes rise {
+    0% { opacity:1; transform:translate(-50%,-50%) scale(1); }
+    100% { opacity:0; transform:translate(-50%,-160%) scale(1.7); }
+  }
+
+  .info {
+    margin-top:18px; font-size:.9rem;
+    color:#e8c766; text-align:center;
+    letter-spacing:.5px;
+  }
+
+  .shop {
+    margin-top:20px;
+    display:flex; gap:14px; flex-wrap:wrap;
+    justify-content:center;
+  }
+
+  button {
+    position:relative;
+    padding:12px 20px;
+    border-radius:12px;
+    font-weight:bold;
+    font-size:.9rem;
+    font-family:'Georgia', serif;
+    cursor:pointer;
+    color:#2b1f04;
+    border:2px solid #b8860b;
+    background: linear-gradient(180deg,#fff6c0,#ffd700 45%,#c9971a 100%);
+    box-shadow:
+      0 4px 0 #7a5a06,
+      0 6px 12px #00000088,
+      inset 0 1px 0 #fffbe0;
+    transition:.12s;
+    text-shadow:0 1px 0 #fff6c0aa;
+  }
+  button:hover:not(:disabled) {
+    background: linear-gradient(180deg,#fffbe0,#ffe680 45%,#e0b32a 100%);
+    transform:translateY(-2px);
+    box-shadow:
+      0 6px 0 #7a5a06,
+      0 10px 18px #00000099,
+      inset 0 1px 0 #ffffff;
+  }
+  button:active:not(:disabled) {
+    transform:translateY(2px);
+    box-shadow:0 1px 0 #7a5a06, inset 0 2px 4px #00000044;
+  }
+  button:disabled {
+    background: linear-gradient(180deg,#5a4a20,#3d3215);
+    color:#8a7a4a;
+    border-color:#5a4a20;
+    box-shadow:0 2px 0 #2b1f04, inset 0 1px 0 #6b5a2a55;
+    cursor:not-allowed;
+    text-shadow:none;
+  }
+</style>
+</head>
+<body>
+
+  <div class="frame">
+    <h1>Gołda Clicker</h1>
+    <div id="counter">0 Gołda</div>
+
+    <div id="clickArea">
+      <!-- ЗАМЕНИ НА СВОЮ КАРТИНКУ -->
+      <img src="image/main.png" alt="golda">
+    </div>
+
+    <div class="info">Кликай по золоту! Каждый клик = +1 Gołda</div>
+
+    <div class="shop">
+      <button id="autoBtn">🤖 Автокликер — 50 Gołda</button>
+      <button id="upgradeBtn">⚡ Апгрейд +1 — 100 Gołda</button>
+    </div>
+  </div>
+
+<script>
+  let golda = 0;
+  let perClick = 1;
+  let autoOwned = false;
+  let autoActive = false;
+
+  const counterEl = document.getElementById('counter');
+  const clickArea = document.getElementById('clickArea');
+  const autoBtn = document.getElementById('autoBtn');
+  const upgradeBtn = document.getElementById('upgradeBtn');
+
+  function update() {
+    counterEl.textContent = Math.floor(golda) + ' Gołda';
+
+    if (autoActive) {
+      autoBtn.textContent = '🤖 Автокликер активен';
+      autoBtn.disabled = true;
+    } else {
+      autoBtn.textContent = '🤖 Автокликер — 50 Gołda';
+      autoBtn.disabled = golda < 50;
+    }
+
+    upgradeBtn.disabled = golda < 100;
+  }
+
+  function popText(x, y, text) {
+    const el = document.createElement('div');
+    el.className = 'pop';
+    el.textContent = text;
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    clickArea.appendChild(el);
+    setTimeout(() => el.remove(), 800);
+  }
+
+  clickArea.addEventListener('click', (e) => {
+    golda += perClick;
+    const rect = clickArea.getBoundingClientRect();
+    popText(e.clientX - rect.left, e.clientY - rect.top, '+' + perClick);
+    update();
+  });
+
+  autoBtn.addEventListener('click', () => {
+    if (autoActive || golda < 50) return;
+    golda -= 50;
+    autoActive = true;
+    setInterval(() => {
+      golda += perClick;
+      update();
+    }, 500);
+    update();
+  });
+
+  upgradeBtn.addEventListener('click', () => {
+    if (golda < 100) return;
+    golda -= 100;
+    perClick += 1;
+    update();
+  });
+
+  update();
+</script>
+</body>
+</html>
